@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>Miss France 2027 – Notre tier list</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#fff8f3;--card:#fff;--tx:#2a1f24;--mu:#7a6770;--bd:#ecdde0;--ac:#c2185b;--acbg:#fde7ef;color-scheme:light}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17110f;--card:#241b1f;--tx:#f6ebee;--mu:#b39ba4;--bd:#3b2d33;--ac:#ff6fa5;--acbg:#3a1f2c;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#17110f;--card:#241b1f;--tx:#f6ebee;--mu:#b39ba4;--bd:#3b2d33;--ac:#ff6fa5;--acbg:#3a1f2c;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif}
+.w{max-width:1000px;margin:0 auto;padding:16px}
+h1{font:700 26px Georgia,"Times New Roman",serif;margin:4px 0 2px}.sub{color:var(--mu);margin:0 0 14px;font-size:14px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+input[type=text]{flex:1;min-width:160px;padding:10px 12px;border:1px solid var(--bd);border-radius:10px;background:var(--card);color:var(--tx);font:inherit}
+.tabs{display:flex;gap:6px;margin:10px 0 14px;position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);padding:6px 0;z-index:5}
+.tabs button{flex:1;padding:10px;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:10px;font:600 14px inherit;cursor:pointer}
+.tabs button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+html,body{overflow-anchor:none}.note{background:var(--acbg);border-radius:10px;padding:10px 12px;font-size:14px;position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:30;box-shadow:0 4px 16px rgba(0,0,0,.3)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;overflow:hidden}
+.ph{aspect-ratio:3/4;background:var(--acbg);position:relative;display:flex;align-items:center;justify-content:center;font:700 40px Georgia,serif;color:var(--ac)}
+.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top}
+.ci{padding:10px 12px 12px}.nm{font-weight:700}.rg{color:var(--mu);font-size:13px;margin-bottom:8px}
+.row{display:flex;align-items:center;gap:10px}.row input{flex:1;accent-color:var(--ac)}
+.sc{min-width:44px;text-align:center;font:700 20px Georgia,serif;color:var(--ac)}.sc.none{color:var(--mu)}
+.clr{background:none;border:0;color:var(--mu);font-size:12px;cursor:pointer;padding:4px 0}
+.tier{display:flex;border:1px solid var(--bd);border-radius:12px;overflow:hidden;margin-bottom:8px;background:var(--card);min-height:84px}
+.lab{width:64px;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font:800 26px Georgia,serif}
+.lab small{font:600 10px system-ui;opacity:.9}
+.chips{display:flex;flex-wrap:wrap;gap:6px;padding:8px;flex:1;align-content:flex-start}
+.chip{width:72px;text-align:center;cursor:pointer;border:2px solid transparent;border-radius:10px;padding:2px;background:none;color:var(--tx);font:inherit}
+.chip.sel{border-color:var(--ac)}
+.chip .t{width:64px;height:80px;margin:0 auto;border-radius:8px;overflow:hidden;position:relative;background:var(--acbg);display:flex;align-items:center;justify-content:center;font:700 22px Georgia,serif;color:var(--ac)}
+.chip .t img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top}
+.chip b{display:block;font-size:11px;line-height:1.2;margin-top:3px}.chip i{font-style:normal;font-size:12px;color:var(--ac);font-weight:700}
+.det{background:var(--card);border:1px solid var(--ac);border-radius:12px;padding:12px;margin:10px 0}
+.det h3{margin:0 0 6px;font-size:16px}.det div{display:flex;justify-content:space-between;padding:3px 0;border-bottom:1px dashed var(--bd);font-size:14px}
+table{width:100%;border-collapse:collapse;background:var(--card);border-radius:12px;overflow:hidden}td,th{padding:9px 12px;border-bottom:1px solid var(--bd);text-align:left;font-size:14px}th{color:var(--mu);font-weight:600}
+.sw{overflow-x:auto}
+.ctl{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}.ctl button,.ctl select{padding:10px 12px;border:1px solid var(--bd);border-radius:10px;background:var(--card);color:var(--tx);font:600 14px system-ui,sans-serif;cursor:pointer}.ctl button.on{background:var(--ac);color:#fff;border-color:var(--ac)}.ctl select{flex:1;min-width:180px}
+.ph,.chip .t{cursor:zoom-in}
+#mod{position:fixed;inset:0;background:rgba(0,0,0,.78);z-index:50;display:flex;align-items:center;justify-content:center;padding:16px}#mod[hidden]{display:none}
+.mb{background:var(--card);border-radius:16px;max-width:420px;width:100%;overflow:hidden;text-align:center;padding-bottom:14px}
+.big{aspect-ratio:3/4;max-height:68vh;width:100%;position:relative;background:var(--acbg);display:flex;align-items:center;justify-content:center;font:700 80px Georgia,serif;color:var(--ac)}.big img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top}
+.mb h2{margin:10px 12px 2px;font:700 20px Georgia,serif}.mb p{margin:0;color:var(--mu)}.mb button{margin-top:10px;padding:8px 18px;border:1px solid var(--bd);border-radius:10px;background:var(--card);color:var(--tx);font:600 14px system-ui,sans-serif;cursor:pointer}
+</style></head><body><div class="w">
+<h1>👑 Miss France 2027 – Notre tier list</h1>
+<p class="sub">31 candidates · une note de 0 à 31 par personne · tout est synchronisé en direct</p>
+<div class="bar"><input type="text" id="pseudo" maxlength="24" placeholder="Ton prénom (obligatoire pour voter)"></div>
+<div id="info" class="note" hidden></div>
+<div class="tabs"><button data-v="vote" class="on">Mes notes</button><button data-v="tier">Tier list</button><button data-v="people">Participants</button></div>
+<section id="vote"><div class="grid" id="grid"></div></section>
+<section id="tier" hidden><div class="ctl"><button id="bavg" class="on">Moyenne du groupe</button><select id="who"><option value="">Voir la tier list de…</option></select></div><p class="sub" id="wl"></p><div id="tiers"></div><div id="det"></div></section>
+<section id="people" hidden><div class="sw"><table id="ptab"></table></div></section>
+</div>
+<div id="mod" hidden><div class="mb"><div class="big" id="mbig"></div><h2 id="mn"></h2><p id="mr"></p><button data-close>Fermer</button></div></div>
+<script>
+const M=[["Naïla Parotte","Saint-Martin et Saint-Barthélemy","27ac9d143987e82a","f8/3a/b0/8b"],["Julia Désirée","Guadeloupe","830d325ab8207d14","21/fd/a1/29"],["Léane Froment","Lorraine","ee48a3e39f603f7f","8e/36/b0/3e"],["Ophélie Vitalbo","Provence","d10394f8dff1682b","e9/5f/26/98"],["Julia Grid-Constantino","Rhône-Alpes","769b1fee0f4d17b7","42/b0/db/c1"],["Leia Diard","Tahiti","1116c0bf2fc2ceb7","12/57/7e/e2"],["Chiara Blazevic","Alsace","c3b21f550937af2e","19/5a/f3/f5"],["Satine Nomary","Corse","a7cba1af34ca7773","45/6b/c4/80"],["Maëlle Hamon","Pays de la Loire","0209edfa5169039c","05/6f/5e/f6"],["Laëtitia Roguet","Réunion","cc98bb24e085c3ef","c6/eb/6a/15"],["Élise Escuriol","Limousin","e9bf4929fda0e9ca","5d/75/27/2a"],["Justine Bourrelier","Centre – Val de Loire","a6ff93b3af223f7d","1e/24/cf/ac"],["Céline Leduc","Champagne-Ardenne","e886986d06648e74","3d/6a/db/9e"],["May Haoues","Côte d’Azur","91ff715c258dc9f0","f4/da/54/bb"],["Juliette Gauthier","Roussillon","c140337b82c64bb8","aa/dc/d6/0f"],["Lina Berthelier","Auvergne","88bb7f34890e141e","2e/e2/4b/d5"],["Ilona Perrot","Bourgogne","4f67826e9cfdf1ec","44/5f/3f/44"],["Solène Videau","Aquitaine","90b93464967226b7","a2/7c/0e/bd"],["Carla Rachail","Midi-Pyrénées","da8e32cdb8b5df7e","15/4d/fb/7a"],["Camilla Alash","Île-de-France","148159533ba81607","e1/0a/e5/a2"],["Emma Ninot","Franche-Comté","69616014e16647f7","11/fe/94/48"],["Maureen Lucea-Merlin","Martinique","53d1e540cc0be690","02/0b/9d/f7"],["Sandra Justine","Guyane","3731b2d2d76a5624","ed/ac/05/a2"],["Shana Mendes","Nord – Pas-de-Calais","5a8dbdd8c8260cf2","43/10/6d/31"],["Marie Villez","Picardie","b65769bf47c45379","e0/7c/e3/9e"],["Mandy Goudal","Poitou-Charentes","1db04e40cbb56c98","87/73/c7/c5"],["Lana Prost","Nouvelle-Calédonie","186d37d7aa918ae5","79/84/0f/82"],["Emma Saïd Issouf","Mayotte","090d77fefa1df2cf","18/8e/35/d4"],["Margot Ferré-Bernard","Bretagne","35f318a75e188660","3e/b2/ad/94"],["Pauline Gourlez","Normandie","8de70451cdef8781","63/7c/fe/41"],["Candice Gauch","Languedoc","020891f8dc48d210","a6/5b/18/38"]].map((m,i)=>({id:"m"+i,n:m[0],r:m[1],u:"https://static1.ozap.com/uploads/"+m[3]+"/"+m[2]+"-580x0-1.jpg"}));
+const TIERS=[["S",26,"#e0245e"],["A",21,"#f08a24"],["B",16,"#e6b800"],["C",11,"#4caf50"],["D",6,"#2f8fd8"],["E",0,"#7e57c2"]];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ini=n=>n.split(/[ -]/).map(w=>w[0]).slice(0,2).join("");
+const img=m=>`<img src="${m.u}" alt="" loading="lazy" referrerpolicy="no-referrer" onload="if(this.naturalWidth<400)this.remove()" onerror="this.remove()">`;
+let who="",cur="vote",voters={},mine={name:"",scores:{}},sel=null,tm=null,uid=null;
+const key=n=>n.trim().toLowerCase();
+function info(t){const e=$("#info");e.hidden=!t;e.textContent=t||""}
+function save(){if(!mine.name)return;clearTimeout(tm);tm=setTimeout(()=>{fetch("/api/votes",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:mine.name,scores:mine.scores})}).then(r=>{if(!r.ok)throw 0;info("")}).catch(()=>info("Enregistrement impossible, réessaie."))},300)}
+async function pull(){try{const r=await fetch("/api/votes");voters=await r.json();if(mine.name&&!mine.loaded){mine.loaded=true;const me=voters[key(mine.name)];if(me){mine.scores=me.scores||{};syncSliders()}}render()}catch(_){}}
+function buildGrid(){$("#grid").innerHTML=M.map(m=>`<div class="card"><div class="ph" data-open="${m.id}">${ini(m.n)}${img(m)}</div><div class="ci"><div class="nm">${esc(m.n)}</div><div class="rg">Miss ${esc(m.r)}</div><div class="row"><input type="range" min="0" max="31" step="1" data-id="${m.id}"><span class="sc none" id="s-${m.id}">–</span></div><button class="clr" data-c="${m.id}">Effacer ma note</button></div></div>`).join("");syncSliders()}
+function syncSliders(){M.forEach(m=>{const v=mine.scores[m.id],r=document.querySelector(`input[data-id="${m.id}"]`),s=$("#s-"+m.id);if(!r)return;r.value=v==null?15:v;s.textContent=v==null?"–":v;s.classList.toggle("none",v==null)})}
+$("#grid").addEventListener("input",e=>{const r=e.target.closest("input[type=range]");if(!r)return;if(!mine.name){info("Entre ton prénom en haut avant de voter.");r.value=15;return}const v=+r.value;mine.scores[r.dataset.id]=v;const s=$("#s-"+r.dataset.id);s.textContent=v;s.classList.remove("none");save();render()});
+$("#grid").addEventListener("click",e=>{const b=e.target.closest("[data-c]");if(!b)return;delete mine.scores[b.dataset.c];syncSliders();save();render()});
+$("#pseudo").addEventListener("change",e=>{mine.name=e.target.value.trim();mine.loaded=false;try{localStorage.setItem("mf27name",mine.name)}catch(_){}if(mine.name){info("");const me=voters[key(mine.name)];mine.scores=me?{...me.scores}:{};mine.loaded=true;syncSliders();save()}render()});
+document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{cur=b.dataset.v;render();document.querySelectorAll(".tabs button").forEach(x=>x.classList.toggle("on",x===b));["vote","tier","people"].forEach(v=>$("#"+v).hidden=v!==b.dataset.v)});
+function all(){const o={...voters};if(mine.name)o[key(mine.name)]={name:mine.name,scores:mine.scores};return o}
+function stats(){const V=Object.values(all()).filter(v=>v.name);return M.map(m=>{const l=V.filter(v=>v.scores&&v.scores[m.id]!=null).map(v=>({n:v.name,s:v.scores[m.id]}));return{m,l,avg:l.length?l.reduce((a,b)=>a+b.s,0)/l.length:null}})}
+function fillWho(list){const sig=list.map(a=>a.join(":")).join("|"),e=$("#who");if(e.dataset.sig===sig)return;e.dataset.sig=sig;e.innerHTML='<option value="">Voir la tier list de…</option>'+list.map(([k,n])=>`<option value="${esc(k)}">${esc(n)}</option>`).join("");e.value=who}
+function render(){if(cur==="vote")return;const st=stats();
+ const A=all();fillWho(Object.keys(A).filter(k=>A[k].name).map(k=>[k,A[k].name]));
+ if(who&&!A[who])who="";
+ $("#bavg").classList.toggle("on",!who);$("#who").value=who;$("#wl").textContent=who?"Tier list de "+A[who].name:"Moyenne de tout le groupe";
+ const view=who?st.map(x=>{const v=A[who].scores&&A[who].scores[x.m.id];return{m:x.m,avg:v==null?null:v,l:x.l,solo:true}}):st;
+ const tr=$("#tiers");let h="";
+ TIERS.forEach(([L,min,c],i)=>{const max=i?TIERS[i-1][1]:99;const it=view.filter(x=>x.avg!=null&&Math.round(x.avg*10)/10>=min&&(i===0||Math.round(x.avg*10)/10<max)).sort((a,b)=>b.avg-a.avg);h+=row(L,c,it,`${min}${i?"–"+(max-1):"+"}`)});
+ const un=view.filter(x=>x.avg==null);h+=row("?","#888",un,"non notées");tr.innerHTML=h;
+ tr.querySelectorAll(".chip").forEach(b=>b.onclick=e=>{if(e.target.closest(".t"))return;sel=b.dataset.id;render()});
+ const d=$("#det"),s=st.find(x=>x.m.id===sel);d.innerHTML=s?`<div class="det"><h3>${esc(s.m.n)} · Miss ${esc(s.m.r)}${s.avg!=null?" — moyenne "+s.avg.toFixed(1):""}</h3>${s.l.length?s.l.sort((a,b)=>b.s-a.s).map(x=>`<div><span>${esc(x.n)}</span><b>${x.s}/31</b></div>`).join(""):"Personne n’a encore noté."}</div>`:"";
+ const V=Object.entries(all()).filter(([,v])=>v.name);
+ $("#ptab").innerHTML="<tr><th>Votant</th><th>Notes données</th><th>Moyenne donnée</th></tr>"+(V.length?V.map(([k,v])=>{const a=Object.values(v.scores||{});return`<tr><td>${esc(v.name)}${mine.name&&k===key(mine.name)?" (toi)":""}</td><td>${a.length}/31</td><td>${a.length?(a.reduce((x,y)=>x+y,0)/a.length).toFixed(1):"–"}</td></tr>`}).join(""):"<tr><td colspan=3>Personne pour l’instant.</td></tr>")}
+function row(L,c,items,rng){return`<div class="tier"><div class="lab" style="background:${c}">${L}<small>${rng}</small></div><div class="chips">${items.map(x=>`<button class="chip${sel===x.m.id?" sel":""}" data-id="${x.m.id}"><div class="t" data-open="${x.m.id}">${ini(x.m.n)}${img(x.m)}</div><b>${esc(x.m.n.split(" ")[0])}</b>${x.avg!=null?`<i>${x.solo?x.avg:x.avg.toFixed(1)+" <small>("+x.l.length+")</small>"}</i>`:""}</button>`).join("")}</div></div>`}
+try{const n=localStorage.getItem("mf27name");if(n){mine.name=n;$("#pseudo").value=n}}catch(_){}
+$("#who").onchange=e=>{who=e.target.value;render()};
+$("#bavg").onclick=()=>{who="";render()};
+function openM(id){const m=M.find(x=>x.id===id);if(!m)return;$("#mbig").innerHTML=ini(m.n)+img(m);$("#mn").textContent=m.n;$("#mr").textContent="Miss "+m.r;$("#mod").hidden=false}
+document.addEventListener("click",e=>{const t=e.target.closest("[data-open]");if(t){openM(t.dataset.open);return}if(e.target.id==="mod"||e.target.closest("[data-close]"))$("#mod").hidden=true});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")$("#mod").hidden=true});
+buildGrid();render();
+pull();setInterval(pull,3000);
+</script></body></html>
