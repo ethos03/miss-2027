@@ -28,7 +28,7 @@ html,body{overflow-anchor:none}.note{background:var(--acbg);border-radius:10px;p
 .lab{width:64px;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font:800 26px Georgia,serif}
 .lab small{font:600 10px system-ui;opacity:.9}
 .chips{display:flex;flex-wrap:wrap;gap:6px;padding:8px;flex:1;align-content:flex-start}
-.chip{width:72px;text-align:center;cursor:pointer;border:2px solid transparent;border-radius:10px;padding:2px;background:none;color:var(--tx);font:inherit}
+.chip .reg{display:block;font-size:10px;line-height:1.2;color:var(--mu);overflow-wrap:anywhere}.chip{overflow-wrap:anywhere;width:96px;text-align:center;cursor:pointer;border:2px solid transparent;border-radius:10px;padding:2px;background:none;color:var(--tx);font:inherit}
 .chip.sel{border-color:var(--ac)}
 .chip .t{width:64px;height:80px;margin:0 auto;border-radius:8px;overflow:hidden;position:relative;background:var(--acbg);display:flex;align-items:center;justify-content:center;font:700 22px Georgia,serif;color:var(--ac)}
 .chip .t img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top}
@@ -92,7 +92,7 @@ function render(){if(cur==="vote")return;const st=stats();
  const d=$("#det"),s=st.find(x=>x.m.id===sel&&!out.has(sel));d.innerHTML=s?`<div class="det"><h3>${esc(s.m.n)} · Miss ${esc(s.m.r)}${s.avg!=null?" — moyenne "+s.avg.toFixed(1):""}</h3>${s.l.length?s.l.sort((a,b)=>b.s-a.s).map(x=>`<div><span>${esc(x.n)}</span><b>${x.s}/31</b></div>`).join(""):"Personne n’a encore noté."}</div>`:"";
  const V=Object.entries(all()).filter(([,v])=>v.name);
  $("#ptab").innerHTML="<tr><th>Votant</th><th>Notes données</th><th>Moyenne donnée</th></tr>"+(V.length?V.map(([k,v])=>{const a=Object.values(v.scores||{}).filter(x=>x!=null);return`<tr><td>${esc(v.name)}${mine.name&&k===key(mine.name)?" (toi)":""}</td><td>${a.length}/31</td><td>${a.length?(a.reduce((x,y)=>x+y,0)/a.length).toFixed(1):"–"}</td></tr>`}).join(""):"<tr><td colspan=3>Personne pour l’instant.</td></tr>")}
-function row(L,c,items,rng){return`<div class="tier"><div class="lab" style="background:${c}">${L}<small>${rng}</small></div><div class="chips">${items.map(x=>`<button class="chip${sel===x.m.id?" sel":""}" data-id="${x.m.id}"><div class="t" data-open="${x.m.id}">${ini(x.m.n)}${img(x.m)}</div><b>${esc(x.m.n.split(" ")[0])}</b>${x.avg!=null?`<i>${x.solo?x.avg:x.avg.toFixed(1)+" <small>("+x.l.length+")</small>"}</i>`:""}</button>`).join("")}</div></div>`}
+function row(L,c,items,rng){return`<div class="tier"><div class="lab" style="background:${c}">${L}<small>${rng}</small></div><div class="chips">${items.map(x=>`<button class="chip${sel===x.m.id?" sel":""}" data-id="${x.m.id}"><div class="t" data-open="${x.m.id}">${ini(x.m.n)}${img(x.m)}</div><b>${esc(x.m.n)}</b><small class="reg">${esc(x.m.r)}</small>${x.avg!=null?`<i>${x.solo?x.avg:x.avg.toFixed(1)+" <small>("+x.l.length+")</small>"}</i>`:""}</button>`).join("")}</div></div>`}
 try{const n=localStorage.getItem("mf27name");if(n){mine.name=n;$("#pseudo").value=n}}catch(_){}
 $("#who").onchange=e=>{who=e.target.value;render()};
 $("#bavg").onclick=()=>{who="";render()};
@@ -102,7 +102,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape")$("#mod").hidden=tru
 const norm=t=>t.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
 const filt=()=>{const q=norm($("#q").value);let n=0;document.querySelectorAll("#grid .card").forEach((c,i)=>{const ok=norm(M[i].n+" miss "+M[i].r).includes(q)&&!out.has(M[i].id);c.hidden=!ok;if(ok)n++});$("#noq").hidden=n>0};
 $("#q").addEventListener("input",filt);
-$("#mlist").innerHTML=M.map(m=>`<label class="pick"><input type="checkbox" value="${m.id}"><span>${esc(m.n)}</span></label>`).join("");
+$("#mlist").innerHTML=M.map(m=>`<label class="pick"><input type="checkbox" value="${m.id}"><span>${esc(m.n)} – ${esc(m.r)}</span></label>`).join("");
 let outSig=null;
 const boxes=()=>[...document.querySelectorAll("#mlist input")];
 const count=()=>$("#mcount").textContent=boxes().filter(c=>c.checked).length+" cochée(s)";
