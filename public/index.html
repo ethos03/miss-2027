@@ -40,6 +40,8 @@ table{width:100%;border-collapse:collapse;background:var(--card);border-radius:1
 .ctl{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}.ctl button,.ctl select{padding:10px 12px;border:1px solid var(--bd);border-radius:10px;background:var(--card);color:var(--tx);font:600 14px system-ui,sans-serif;cursor:pointer}.ctl button.on{background:var(--ac);color:#fff;border-color:var(--ac)}.ctl select{flex:1;min-width:180px}
 .ph,.chip .t{cursor:zoom-in}
 .card[hidden]{display:none}
+#mlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:6px}
+.pick{display:flex;gap:10px;align-items:center;cursor:pointer}.pick input{width:22px;height:22px;flex:none;accent-color:var(--ac)}
 .adm{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between;background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:10px 12px;margin-bottom:8px}
 #mod{position:fixed;inset:0;background:rgba(0,0,0,.78);z-index:50;display:flex;align-items:center;justify-content:center;padding:16px}#mod[hidden]{display:none}
 .mb{background:var(--card);border-radius:16px;max-width:420px;width:100%;overflow:hidden;text-align:center;padding-bottom:14px}
@@ -54,7 +56,7 @@ table{width:100%;border-collapse:collapse;background:var(--card);border-radius:1
 <section id="vote"><div class="bar"><input type="search" id="q" placeholder="Chercher une miss ou une région" aria-label="Chercher une miss ou une région"></div><p class="sub" id="noq" hidden>Aucune miss ne correspond.</p><div class="grid" id="grid"></div></section>
 <section id="tier" hidden><div class="ctl"><button id="bavg" class="on">Moyenne du groupe</button><select id="who"><option value="">Voir la tier list de…</option></select></div><p class="sub" id="wl"></p><div id="tiers"></div><div id="det"></div></section>
 <section id="people" hidden><div class="sw"><table id="ptab"></table></div></section>
-<section id="admin" hidden><div class="bar"><input type="password" id="apw" placeholder="Mot de passe admin" autocomplete="current-password"><div class="ctl"><button id="ago">Entrer</button></div></div><p class="sub" id="amsg" role="status"></p><div class="ctl"><button id="aexp">Télécharger une sauvegarde</button><button id="aimp">Restaurer une sauvegarde</button><input type="file" id="afile" accept=".json" hidden></div><div id="alist"></div><h3>Adresses IP bloquées</h3><div id="blist"></div></section>
+<section id="admin" hidden><div class="bar"><input type="password" id="apw" placeholder="Mot de passe admin" autocomplete="current-password"><div class="ctl"><button id="ago">Entrer</button></div></div><p class="sub" id="amsg" role="status"></p><div class="ctl"><button id="aexp">Télécharger une sauvegarde</button><button id="aimp">Restaurer une sauvegarde</button><input type="file" id="afile" accept=".json" hidden></div><div id="missadm" hidden><h3>Miss éliminées</h3><p class="sub">Coche une miss pour la faire disparaître chez tout le monde. Décoche pour la faire revenir.</p><div id="mlist"></div></div><h3>Participants</h3><div class="ctl" id="bulk" hidden><button id="aall">Tout sélectionner</button><button data-bulk="hide">Bloquer</button><button data-bulk="destroy">Supprimer</button><button data-bulk="banip">Bloquer l’IP</button></div><div id="alist"></div><h3>Adresses IP bloquées</h3><div id="blist"></div></section>
 </div>
 <div id="mod" hidden><div class="mb"><div class="big" id="mbig"></div><h2 id="mn"></h2><p id="mr"></p><button data-close>Fermer</button></div></div>
 <script>
@@ -64,7 +66,7 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const ini=n=>n.split(/[ -]/).map(w=>w[0]).slice(0,2).join("");
 const img=m=>`<img src="${m.u}" alt="" loading="lazy" referrerpolicy="no-referrer" onload="if(this.naturalWidth<400)this.remove()" onerror="this.remove()">`;
-let who="",cur="vote",voters={},mine={name:"",scores:{}},sel=null,tm=null,loadedVotes=false;
+let who="",cur="vote",voters={},mine={name:"",scores:{}},sel=null,tm=null,loadedVotes=false,out=new Set();
 const key=n=>n.trim().toLowerCase();
 function info(t){const e=$("#info");e.hidden=!t;e.textContent=t||""}
 function save(){if(!mine.name)return;clearTimeout(tm);tm=setTimeout(()=>{fetch("/api/votes",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:mine.name,scores:mine.scores})}).then(r=>{if(!r.ok)throw 0;for(const k in mine.scores)if(mine.scores[k]===null)delete mine.scores[k];info("")}).catch(()=>info("Enregistrement impossible, réessaie."))},300)}
@@ -84,10 +86,10 @@ function render(){if(cur==="vote")return;const st=stats();
  $("#bavg").classList.toggle("on",!who);$("#who").value=who;$("#wl").textContent=who?"Tier list de "+A[who].name:"Moyenne de tout le groupe";
  const view=who?st.map(x=>{const v=A[who].scores&&A[who].scores[x.m.id];return{m:x.m,avg:v==null?null:v,l:x.l,solo:true}}):st;
  const tr=$("#tiers");let h="";
- TIERS.forEach(([L,min,c],i)=>{const max=i?TIERS[i-1][1]:99;const it=view.filter(x=>x.avg!=null&&Math.round(x.avg*10)/10>=min&&(i===0||Math.round(x.avg*10)/10<max)).sort((a,b)=>b.avg-a.avg);h+=row(L,c,it,`${min}${i?"–"+(max-1):"+"}`)});
- const un=view.filter(x=>x.avg==null);h+=row("?","#888",un,"non notées");tr.innerHTML=h;
+ TIERS.forEach(([L,min,c],i)=>{const max=i?TIERS[i-1][1]:99;const it=view.filter(x=>!out.has(x.m.id)&&x.avg!=null&&Math.round(x.avg*10)/10>=min&&(i===0||Math.round(x.avg*10)/10<max)).sort((a,b)=>b.avg-a.avg);h+=row(L,c,it,`${min}${i?"–"+(max-1):"+"}`)});
+ const un=view.filter(x=>x.avg==null&&!out.has(x.m.id));h+=row("?","#888",un,"non notées");tr.innerHTML=h;
  tr.querySelectorAll(".chip").forEach(b=>b.onclick=e=>{if(e.target.closest(".t"))return;sel=b.dataset.id;render()});
- const d=$("#det"),s=st.find(x=>x.m.id===sel);d.innerHTML=s?`<div class="det"><h3>${esc(s.m.n)} · Miss ${esc(s.m.r)}${s.avg!=null?" — moyenne "+s.avg.toFixed(1):""}</h3>${s.l.length?s.l.sort((a,b)=>b.s-a.s).map(x=>`<div><span>${esc(x.n)}</span><b>${x.s}/31</b></div>`).join(""):"Personne n’a encore noté."}</div>`:"";
+ const d=$("#det"),s=st.find(x=>x.m.id===sel&&!out.has(sel));d.innerHTML=s?`<div class="det"><h3>${esc(s.m.n)} · Miss ${esc(s.m.r)}${s.avg!=null?" — moyenne "+s.avg.toFixed(1):""}</h3>${s.l.length?s.l.sort((a,b)=>b.s-a.s).map(x=>`<div><span>${esc(x.n)}</span><b>${x.s}/31</b></div>`).join(""):"Personne n’a encore noté."}</div>`:"";
  const V=Object.entries(all()).filter(([,v])=>v.name);
  $("#ptab").innerHTML="<tr><th>Votant</th><th>Notes données</th><th>Moyenne donnée</th></tr>"+(V.length?V.map(([k,v])=>{const a=Object.values(v.scores||{}).filter(x=>x!=null);return`<tr><td>${esc(v.name)}${mine.name&&k===key(mine.name)?" (toi)":""}</td><td>${a.length}/31</td><td>${a.length?(a.reduce((x,y)=>x+y,0)/a.length).toFixed(1):"–"}</td></tr>`}).join(""):"<tr><td colspan=3>Personne pour l’instant.</td></tr>")}
 function row(L,c,items,rng){return`<div class="tier"><div class="lab" style="background:${c}">${L}<small>${rng}</small></div><div class="chips">${items.map(x=>`<button class="chip${sel===x.m.id?" sel":""}" data-id="${x.m.id}"><div class="t" data-open="${x.m.id}">${ini(x.m.n)}${img(x.m)}</div><b>${esc(x.m.n.split(" ")[0])}</b>${x.avg!=null?`<i>${x.solo?x.avg:x.avg.toFixed(1)+" <small>("+x.l.length+")</small>"}</i>`:""}</button>`).join("")}</div></div>`}
@@ -98,22 +100,30 @@ function openM(id){const m=M.find(x=>x.id===id);if(!m)return;$("#mbig").innerHTM
 document.addEventListener("click",e=>{const t=e.target.closest("[data-open]");if(t){openM(t.dataset.open);return}if(e.target.id==="mod"||e.target.closest("[data-close]"))$("#mod").hidden=true});
 document.addEventListener("keydown",e=>{if(e.key==="Escape")$("#mod").hidden=true});
 const norm=t=>t.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
-$("#q").addEventListener("input",()=>{const q=norm($("#q").value);let n=0;document.querySelectorAll("#grid .card").forEach((c,i)=>{const ok=norm(M[i].n+" miss "+M[i].r).includes(q);c.hidden=!ok;if(ok)n++});$("#noq").hidden=n>0});
+const filt=()=>{const q=norm($("#q").value);let n=0;document.querySelectorAll("#grid .card").forEach((c,i)=>{const ok=norm(M[i].n+" miss "+M[i].r).includes(q)&&!out.has(M[i].id);c.hidden=!ok;if(ok)n++});$("#noq").hidden=n>0};
+$("#q").addEventListener("input",filt);
+$("#mlist").innerHTML=M.map(m=>`<label class="pick"><input type="checkbox" value="${m.id}"><span>${esc(m.n)}</span></label>`).join("");
+function showOut(ids){out=new Set(ids);document.querySelectorAll("#mlist input").forEach(c=>{if(!c.disabled)c.checked=out.has(c.value)});filt();render()}
+async function pullOut(){try{const r=await fetch("/api/out");if(r.ok)showOut(await r.json())}catch(_){}}
+$("#mlist").addEventListener("change",async e=>{const c=e.target;c.disabled=true;try{await api("elim",{id:c.value,out:c.checked});amsg("C’est fait.")}catch(x){c.checked=!c.checked;aerr(x)}await pullOut();c.disabled=false;c.checked=out.has(c.value)});
 // Admin : visible avec #admin à la fin de l’adresse ; le mot de passe est vérifié par le serveur
 let apw="";
 const amsg=t=>$("#amsg").textContent=t;
 async function api(path,body){const r=await fetch("/api/admin/"+path,{method:body?"POST":"GET",headers:{"Content-Type":"application/json","x-admin-password":encodeURIComponent(apw)},body:body&&JSON.stringify(body)});if(!r.ok)throw r.status;return r.json()}
 const aerr=c=>amsg(c===409?"Pas encore d’IP pour cette personne : elle sera notée à son prochain vote.":c===422?"C’est la même IP que la tienne : tu te bloquerais toi-même.":c===401?"Mot de passe incorrect.":c===503?"Mode admin désactivé : ajoute la variable ADMIN_PASSWORD sur Render.":"Erreur, réessaie.");
-async function alist(){const rows=await api("profiles");$("#alist").innerHTML=rows.map(p=>`<div class="adm"><div><b>${esc(p.name)}</b>${p.hidden?" (bloqué)":""}<br><small>${Object.keys(p.scores||{}).length} notes · IP ${esc(p.ip||"inconnue")} · ${new Date(p.updated).toLocaleString("fr-FR")}</small></div><div class="ctl"><button data-a="${p.hidden?"restore":"hide"}" data-id="${esc(p.id)}">${p.hidden?"Débloquer":"Bloquer"}</button><button data-a="destroy" data-id="${esc(p.id)}">Supprimer</button><button data-a="banip" data-id="${esc(p.id)}">Bloquer l’IP</button></div></div>`).join("")||"<p class='sub'>Aucun participant.</p>";const bans=await api("bans");$("#blist").innerHTML=bans.map(b=>`<div class="adm"><div><b>${esc(b.name)}</b><br><small>${esc(b.ip)}</small></div><div class="ctl"><button data-a="unbanip" data-id="${esc(b.ip)}">Débloquer l’IP</button></div></div>`).join("")||"<p class='sub'>Aucune.</p>"}
-async function enter(){apw=$("#apw").value;amsg("Connexion…");try{await alist();amsg("Bloquer retire la personne et empêche ce prénom de revoter. Supprimer efface ses notes pour de bon.")}catch(c){$("#alist").innerHTML=$("#blist").innerHTML="";aerr(c)}}
+async function alist(){const rows=await api("profiles");$("#alist").innerHTML=rows.map(p=>`<div class="adm"><label class="pick"><input type="checkbox" value="${esc(p.id)}"><span><b>${esc(p.name)}</b>${p.hidden?" (bloqué)":""}<br><small>${Object.keys(p.scores||{}).length} notes · IP ${esc(p.ip||"inconnue")} · ${new Date(p.updated).toLocaleString("fr-FR")}</small></span></label><div class="ctl"><button data-a="${p.hidden?"restore":"hide"}" data-id="${esc(p.id)}">${p.hidden?"Débloquer":"Bloquer"}</button><button data-a="destroy" data-id="${esc(p.id)}">Supprimer</button><button data-a="banip" data-id="${esc(p.id)}">Bloquer l’IP</button></div></div>`).join("")||"<p class='sub'>Aucun participant.</p>";$("#bulk").hidden=!rows.length;$("#missadm").hidden=false;const bans=await api("bans");$("#blist").innerHTML=bans.map(b=>`<div class="adm"><div><b>${esc(b.name)}</b><br><small>${esc(b.ip)}</small></div><div class="ctl"><button data-a="unbanip" data-id="${esc(b.ip)}">Débloquer l’IP</button></div></div>`).join("")||"<p class='sub'>Aucune.</p>"}
+async function enter(){apw=$("#apw").value;amsg("Connexion…");try{await alist();amsg("Bloquer retire la personne et empêche ce prénom de revoter. Supprimer efface ses notes pour de bon.")}catch(c){$("#alist").innerHTML=$("#blist").innerHTML="";$("#bulk").hidden=$("#missadm").hidden=true;aerr(c)}}
 $("#ago").onclick=enter;
 $("#aexp").onclick=async()=>{try{const rows=await api("profiles"),l=document.createElement("a");l.href=URL.createObjectURL(new Blob([JSON.stringify(rows,null,1)],{type:"application/json"}));l.download="votes-miss-"+new Date().toISOString().slice(0,10)+".json";l.click();amsg("Sauvegarde téléchargée.")}catch(c){aerr(c)}};
 $("#aimp").onclick=()=>$("#afile").click();
 $("#afile").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;let rows;try{rows=JSON.parse(await f.text());if(!Array.isArray(rows))throw 0}catch(_){amsg("Ce fichier n’est pas une sauvegarde valide.");return}try{for(const p of rows)await api("import",{name:p.name,scores:p.scores,hidden:p.hidden});await alist();await pull();amsg("Sauvegarde restaurée.")}catch(c){aerr(c)}};
 $("#apw").addEventListener("keydown",e=>{if(e.key==="Enter")enter()});
 $("#admin").addEventListener("click",async e=>{const b=e.target.closest("[data-a]");if(!b)return;const{a,id}=b.dataset;if(a==="banip"&&!confirm("Bloquer l’IP de « "+id+" » ? Toutes les personnes sur le même Wi-Fi seront bloquées aussi."))return;if(a==="destroy"&&!confirm("Supprimer définitivement « "+id+" » et ses notes ?"))return;b.disabled=true;try{if(a==="destroy")await api("hide",{id});await api(a,{id});await alist();await pull();amsg("C’est fait.")}catch(c){b.disabled=false;aerr(c)}});
+$("#aall").onclick=()=>{const c=[...document.querySelectorAll("#alist input")],v=!c.every(x=>x.checked);c.forEach(x=>x.checked=v)};
+$("#bulk").addEventListener("click",async e=>{const b=e.target.closest("[data-bulk]");if(!b)return;const a=b.dataset.bulk,ids=[...document.querySelectorAll("#alist input:checked")].map(x=>x.value);if(!ids.length){amsg("Coche au moins une personne.");return}if(!confirm(b.textContent+" : "+ids.join(", ")+" ?"))return;b.disabled=true;let ok=0;const ko=[];for(const id of ids){try{if(a==="destroy")await api("hide",{id});await api(a,{id});ok++}catch(c){ko.push(id+(c===409?" (IP inconnue)":c===422?" (ta propre IP)":" (erreur)"))}}b.disabled=false;try{await alist();await pull()}catch(c){aerr(c);return}amsg(ok+" traité(s)."+(ko.length?" Échec : "+ko.join(", "):""))});
 function hashAdmin(){if(location.hash==="#admin"){$("#tabadm").hidden=false;$("#tabadm").click()}}
 addEventListener("hashchange",hashAdmin);
 buildGrid();render();hashAdmin();
 pull();setInterval(pull,3000);
+pullOut();setInterval(pullOut,3000);
 </script></body></html>
