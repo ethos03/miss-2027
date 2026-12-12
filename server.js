@@ -9,6 +9,7 @@ const ready = pool.query("CREATE TABLE IF NOT EXISTS votes (id text PRIMARY KEY,
   .then(() => pool.query("ALTER TABLE votes ADD COLUMN IF NOT EXISTS hidden boolean NOT NULL DEFAULT false"))
   .catch(e => console.error(e));
 app.use("/api", (_req, _res, next) => ready.then(() => next()));
+const clean = raw => Object.fromEntries(Object.entries(raw || {}).filter(([k, v]) => /^m([0-9]|[12][0-9]|30)$/.test(k) && Number.isInteger(v) && v >= 0 && v <= 31));
 app.get("/api/votes", async (_req, res) => {
   try {
     const { rows } = await pool.query("SELECT id, name, scores FROM votes WHERE NOT hidden");
@@ -20,10 +21,11 @@ app.put("/api/votes", async (req, res) => {
   const name = String((req.body || {}).name || "").trim().slice(0, 24);
   const raw = (req.body || {}).scores || {};
   if (!name) return res.status(400).json({ error: "name" });
-  const scores = {};
-  for (const [k, v] of Object.entries(raw)) if (/^m([0-9]|[12][0-9]|30)$/.test(k) && Number.isInteger(v) && v >= 0 && v <= 31) scores[k] = v;
+  const scores = clean(raw);
+  // Une note n'est effacée que si la page le demande explicitement (valeur null).
+  const removed = Object.keys(raw).filter(k => raw[k] === null);
   try {
-    const r = await pool.query("INSERT INTO votes (id,name,scores,updated) VALUES ($1,$2,$3,now()) ON CONFLICT (id) DO UPDATE SET name=$2, scores=$3, updated=now() WHERE votes.hidden = false", [name.toLowerCase(), name, scores]);
+    const r = await pool.query("INSERT INTO votes (id,name,scores,updated) VALUES ($1,$2,$3::jsonb,now()) ON CONFLICT (id) DO UPDATE SET name=$2, scores=(votes.scores || $3::jsonb) - $4::text[], updated=now() WHERE votes.hidden = false", [name.toLowerCase(), name, scores, removed]);
     if (!r.rowCount) return res.status(403).json({ error: "hidden" });
     res.json({ ok: true });
   } catch (e) { res.status(500).json({ error: "db" }); }
@@ -41,6 +43,16 @@ app.get("/api/admin/profiles", admin, async (_req, res) => {
   try {
     const { rows } = await pool.query("SELECT id, name, scores, hidden, updated FROM votes ORDER BY name");
     res.set("Cache-Control", "no-store").json(rows);
+  } catch (e) { res.status(500).json({ error: "db" }); }
+});
+// Restauration d'une sauvegarde : les notes déjà en base restent prioritaires.
+app.post("/api/admin/import", admin, async (req, res) => {
+  const b = req.body || {};
+  const name = String(b.name || "").trim().slice(0, 24);
+  if (!name) return res.status(400).json({ error: "name" });
+  try {
+    await pool.query("INSERT INTO votes (id,name,scores,hidden) VALUES ($1,$2,$3::jsonb,$4) ON CONFLICT (id) DO UPDATE SET scores = $3::jsonb || votes.scores", [name.toLowerCase(), name, clean(b.scores), b.hidden === true]);
+    res.json({ ok: true });
   } catch (e) { res.status(500).json({ error: "db" }); }
 });
 const SQL = {
