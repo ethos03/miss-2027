@@ -7,8 +7,20 @@ const pool = new Pool({ connectionString: url, ssl: url && url.includes(".render
 // Les votes existants sont conservés : on ajoute seulement une colonne.
 const ready = pool.query("CREATE TABLE IF NOT EXISTS votes (id text PRIMARY KEY, name text NOT NULL, scores jsonb NOT NULL, updated timestamptz DEFAULT now())")
   .then(() => pool.query("ALTER TABLE votes ADD COLUMN IF NOT EXISTS hidden boolean NOT NULL DEFAULT false"))
+  .then(() => pool.query("ALTER TABLE votes ADD COLUMN IF NOT EXISTS ip text"))
+  .then(() => pool.query("CREATE TABLE IF NOT EXISTS banned (ip text PRIMARY KEY, name text NOT NULL, created timestamptz DEFAULT now())"))
   .catch(e => console.error(e));
 app.use("/api", (_req, _res, next) => ready.then(() => next()));
+// Adresse IP du visiteur : Render passe par Cloudflare, qui la met dans cf-connecting-ip.
+const ipOf = req => String(req.get("cf-connecting-ip") || (req.get("x-forwarded-for") || "").split(",")[0] || req.socket.remoteAddress || "").trim();
+// Une IP bloquée ne peut plus ni voir les votes ni voter.
+app.use("/api/votes", async (req, res, next) => {
+  try {
+    const r = await pool.query("SELECT 1 FROM banned WHERE ip = $1", [ipOf(req)]);
+    if (r.rowCount) return res.status(403).json({ error: "banned" });
+    next();
+  } catch (e) { res.status(500).json({ error: "db" }); }
+});
 const clean = raw => Object.fromEntries(Object.entries(raw || {}).filter(([k, v]) => /^m([0-9]|[12][0-9]|30)$/.test(k) && Number.isInteger(v) && v >= 0 && v <= 31));
 app.get("/api/votes", async (_req, res) => {
   try {
@@ -25,7 +37,7 @@ app.put("/api/votes", async (req, res) => {
   // Une note n'est effacée que si la page le demande explicitement (valeur null).
   const removed = Object.keys(raw).filter(k => raw[k] === null);
   try {
-    const r = await pool.query("INSERT INTO votes (id,name,scores,updated) VALUES ($1,$2,$3::jsonb,now()) ON CONFLICT (id) DO UPDATE SET name=$2, scores=(votes.scores || $3::jsonb) - $4::text[], updated=now() WHERE votes.hidden = false", [name.toLowerCase(), name, scores, removed]);
+    const r = await pool.query("INSERT INTO votes (id,name,scores,updated,ip) VALUES ($1,$2,$3::jsonb,now(),$5) ON CONFLICT (id) DO UPDATE SET name=$2, scores=(votes.scores || $3::jsonb) - $4::text[], updated=now(), ip=$5 WHERE votes.hidden = false", [name.toLowerCase(), name, scores, removed, ipOf(req)]);
     if (!r.rowCount) return res.status(403).json({ error: "hidden" });
     res.json({ ok: true });
   } catch (e) { res.status(500).json({ error: "db" }); }
@@ -41,7 +53,7 @@ function admin(req, res, next) {
 }
 app.get("/api/admin/profiles", admin, async (_req, res) => {
   try {
-    const { rows } = await pool.query("SELECT id, name, scores, hidden, updated FROM votes ORDER BY name");
+    const { rows } = await pool.query("SELECT id, name, scores, hidden, updated, ip FROM votes ORDER BY name");
     res.set("Cache-Control", "no-store").json(rows);
   } catch (e) { res.status(500).json({ error: "db" }); }
 });
@@ -54,6 +66,25 @@ app.post("/api/admin/import", admin, async (req, res) => {
     await pool.query("INSERT INTO votes (id,name,scores,hidden) VALUES ($1,$2,$3::jsonb,$4) ON CONFLICT (id) DO UPDATE SET scores = $3::jsonb || votes.scores", [name.toLowerCase(), name, clean(b.scores), b.hidden === true]);
     res.json({ ok: true });
   } catch (e) { res.status(500).json({ error: "db" }); }
+});
+app.get("/api/admin/bans", admin, async (_req, res) => {
+  try { res.set("Cache-Control", "no-store").json((await pool.query("SELECT ip, name FROM banned ORDER BY created DESC")).rows); }
+  catch (e) { res.status(500).json({ error: "db" }); }
+});
+app.post("/api/admin/banip", admin, async (req, res) => {
+  const id = String((req.body || {}).id || "");
+  try {
+    const { rows } = await pool.query("SELECT name, ip FROM votes WHERE id = $1", [id]);
+    if (!rows[0] || !rows[0].ip) return res.status(409).json({ error: "noip" });
+    if (rows[0].ip === ipOf(req)) return res.status(422).json({ error: "self" });
+    await pool.query("INSERT INTO banned (ip,name) VALUES ($1,$2) ON CONFLICT (ip) DO NOTHING", [rows[0].ip, rows[0].name]);
+    await pool.query("UPDATE votes SET hidden = true WHERE id = $1", [id]);
+    res.json({ ok: true });
+  } catch (e) { res.status(500).json({ error: "db" }); }
+});
+app.post("/api/admin/unbanip", admin, async (req, res) => {
+  try { await pool.query("DELETE FROM banned WHERE ip = $1", [String((req.body || {}).id || "")]); res.json({ ok: true }); }
+  catch (e) { res.status(500).json({ error: "db" }); }
 });
 const SQL = {
   hide: "UPDATE votes SET hidden = true WHERE id = $1",
