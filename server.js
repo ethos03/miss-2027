@@ -9,6 +9,7 @@ const ready = pool.query("CREATE TABLE IF NOT EXISTS votes (id text PRIMARY KEY,
   .then(() => pool.query("ALTER TABLE votes ADD COLUMN IF NOT EXISTS hidden boolean NOT NULL DEFAULT false"))
   .then(() => pool.query("ALTER TABLE votes ADD COLUMN IF NOT EXISTS ip text"))
   .then(() => pool.query("CREATE TABLE IF NOT EXISTS banned (ip text PRIMARY KEY, name text NOT NULL, created timestamptz DEFAULT now())"))
+  .then(() => pool.query("CREATE TABLE IF NOT EXISTS eliminated (id text PRIMARY KEY)"))
   .catch(e => console.error(e));
 app.use("/api", (_req, _res, next) => ready.then(() => next()));
 // Adresse IP du visiteur : Render passe par Cloudflare, qui la met dans cf-connecting-ip.
@@ -86,6 +87,15 @@ app.post("/api/admin/unbanip", admin, async (req, res) => {
   try { await pool.query("DELETE FROM banned WHERE ip = $1", [String((req.body || {}).id || "")]); res.json({ ok: true }); }
   catch (e) { res.status(500).json({ error: "db" }); }
 });
+// Miss éliminées : masquées pour tout le monde, leurs notes restent en base.
+app.post("/api/admin/elim", admin, async (req, res) => {
+  const { id, out } = req.body || {};
+  if (!/^m([0-9]|[12][0-9]|30)$/.test(id)) return res.status(400).json({ error: "id" });
+  try {
+    await pool.query(out === true ? "INSERT INTO eliminated (id) VALUES ($1) ON CONFLICT DO NOTHING" : "DELETE FROM eliminated WHERE id = $1", [id]);
+    res.json({ ok: true });
+  } catch (e) { res.status(500).json({ error: "db" }); }
+});
 const SQL = {
   hide: "UPDATE votes SET hidden = true WHERE id = $1",
   restore: "UPDATE votes SET hidden = false WHERE id = $1",
@@ -95,6 +105,10 @@ app.post("/api/admin/:action", admin, async (req, res) => {
   const sql = Object.hasOwn(SQL, req.params.action) && SQL[req.params.action];
   if (!sql) return res.status(404).json({ error: "action" });
   try { await pool.query(sql, [String((req.body || {}).id || "")]); res.json({ ok: true }); }
+  catch (e) { res.status(500).json({ error: "db" }); }
+});
+app.get("/api/out", async (_req, res) => {
+  try { res.set("Cache-Control", "no-store").json((await pool.query("SELECT id FROM eliminated")).rows.map(r => r.id)); }
   catch (e) { res.status(500).json({ error: "db" }); }
 });
 app.use(express.static("public"));
